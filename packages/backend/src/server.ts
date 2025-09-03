@@ -2,10 +2,12 @@ import express from "express";
 import { ENV } from "./config/env";
 import authRoutes from "./routes/authRoutes";
 import { prisma } from './config/db';
+import cors from "cors";
 
 
 const app = express();
 
+app.use(cors())
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
