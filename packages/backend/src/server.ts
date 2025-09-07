@@ -5,6 +5,7 @@ import { prisma } from './config/db';
 import cors from "cors";
 
 
+
 const app = express();
 
 app.use(cors())
