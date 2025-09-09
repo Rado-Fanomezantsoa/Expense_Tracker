@@ -1,6 +1,7 @@
 import express from "express";
 import { ENV } from "./config/env";
 import authRoutes from "./routes/authRoutes";
+import expenseRoutes from "./routes/expenseRoutes";
 import { prisma } from './config/db';
 import cors from "cors";
 
@@ -14,7 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api/auth", authRoutes);
-
+app.use("/api", expenseRoutes);
 
 
 async function start() {
