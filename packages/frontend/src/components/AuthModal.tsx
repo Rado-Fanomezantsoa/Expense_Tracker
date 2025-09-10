@@ -3,7 +3,8 @@ import Modal from "react-modal";
 import { useNavigate } from "react-router-dom";
 import AOS from 'aos';
 
-const API = "http://localhost:4000";
+const API = import.meta.env.VITE_BACKEND_HOST || "http://localhost:4000";
+
 
 Modal.setAppElement("#root");
 
