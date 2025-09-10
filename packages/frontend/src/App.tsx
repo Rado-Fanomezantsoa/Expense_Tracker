@@ -1,8 +1,9 @@
-import { Routes, Route } from "react-router-dom";
-import Landing from "./pages/Landing";
-import Dashboard from "./pages/Dashboard";
-import NotFound from "./pages/NotFound";
-import PrivateRoute from "./routes/PrivateRoute";
+import { Routes, Route } from 'react-router-dom';
+import Landing from './pages/Landing';
+import Dashboard from './pages/Dashboard';
+import NotFound from './pages/NotFound';
+import PrivateRoute from './routes/PrivateRoute';
+import IncomePage from './pages/IncomePage';
 
 function App() {
   return (
@@ -16,6 +17,16 @@ function App() {
         element={
           <PrivateRoute>
             <Dashboard />
+          </PrivateRoute>
+        }
+      />
+
+      {/* Income page */}
+      <Route
+        path="/income"
+        element={
+          <PrivateRoute>
+            <IncomePage />
           </PrivateRoute>
         }
       />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const API = "http://localhost:4000";
+const API = import.meta.env.VITE_BACKEND_HOST || "http://localhost:4000";
 
 function Dashboard() {
   const [user, setUser] = useState<any>(null);
