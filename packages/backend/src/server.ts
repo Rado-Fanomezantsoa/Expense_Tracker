@@ -1,3 +1,4 @@
+
 import express from 'express';
 import { ENV } from './config/env';
 import authRoutes from './routes/authRoutes';
@@ -6,6 +7,8 @@ import { categoryRoutes } from './routes/categoryRoutes';
 import { expenseRoutes } from './routes/expenseRoutes';
 import { incomeRoutes } from './routes/incomeRoutes';
 import cors from 'cors';
+import summaryRoute from './routes/summaryRoute';
+
 
 const app = express();
 
@@ -19,6 +22,8 @@ app.use(`${API_PREFIX}/auth`, authRoutes);
 app.use(`${API_PREFIX}/expenses`, expenseRoutes);
 app.use(`${API_PREFIX}/incomes`, incomeRoutes);
 app.use(`${API_PREFIX}/categories`, categoryRoutes);
+app.use( `${API_PREFIX}/summary`, summaryRoute);
+
 
 async function start() {
   try {

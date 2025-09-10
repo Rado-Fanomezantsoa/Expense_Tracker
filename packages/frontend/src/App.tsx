@@ -23,7 +23,7 @@ function App() {
 
       {/* Income page */}
       <Route
-        path="/income"
+        path="/incomes"
         element={
           <PrivateRoute>
             <IncomePage />

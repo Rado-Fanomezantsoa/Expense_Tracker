@@ -18,14 +18,14 @@ const Sidebar = () => {
       <div className="flex-1 overflow-y-auto pr-2">
         {/* Logo */}
         <div className="flex items-center gap-2 px-2 mb-8">
-          <img src={Logo} alt="Logo" className="w-10 h-10" />
-          <h1 className="text-white font-semibold text-sm">Suivi de dépense</h1>
+          <img src={Logo} alt="Logo" className="w-19 h-10" />
+          <h1 className="text-white font-semibold text-sm">Expense Tracker</h1>
         </div>
 
         {/* Menu */}
         <nav className="flex flex-col gap-3">
           <NavLink
-            to="/dashboard"
+            to="/Dashboard"
             className={({ isActive }) =>
               `flex items-center gap-2 px-3 py-2 rounded-full font-medium ${
                 isActive
