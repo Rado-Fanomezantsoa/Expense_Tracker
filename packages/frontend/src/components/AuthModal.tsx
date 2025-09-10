@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Modal from "react-modal";
 import { useNavigate } from "react-router-dom";
+import AOS from 'aos';
 
 const API = "http://localhost:4000";
 
@@ -27,6 +28,13 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
       setError("");
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true
+    })
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -73,7 +81,7 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
         className="bg-gray-200 p-8 rounded-lg shadow-lg max-w-md mx-auto mt-20"
         overlayClassName="fixed inset-0 backdrop-blur bg-opacity-50 flex items-center justify-center"
       >
-        <h2 className="text-2xl font-bold text-orange-500 mb-4">
+        <h2 className="text-2xl font-bold text-orange-500 mb-4" data-aos="fade-left">
           {authType === "login" ? "Login" : "Signup"}
         </h2>
         <form onSubmit={handleSubmit}>
@@ -83,6 +91,7 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full p-2 mb-4 border rounded"
+            data-aos="fade-up"
             required
           />
           <input
@@ -91,17 +100,19 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full p-2 mb-4 border rounded"
+            data-aos="fade-up"
             required
           />
           {error && <p className="text-red-500 mb-4">{error}</p>}
           <button
             type="submit"
             className="w-full bg-orange-500 text-white p-2 rounded"
+            data-aos="fade-up"
           >
             {authType === "login" ? "Login" : "Signup"}
           </button>
         </form>
-        <p className="mt-4 text-center text-sm">
+        <p className="mt-4 text-center text-sm" data-aos="fade-right">
           {authType === "login"
             ? "I don't have account. "
             : "I already have account. "}
