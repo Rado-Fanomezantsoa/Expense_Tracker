@@ -26,26 +26,18 @@ const InfoProfile: React.FC = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          setError("Token non trouvé");
-          return;
-        }
-
         const response = await fetch('http://localhost:4000/api/user/profile', {
           method: 'GET',
           headers: {
-            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
+          credentials: 'include',
         });
 
         if (response.ok) {
           const data = await response.json();
           setProfile(data);
-
         } else if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem('token');
           navigate('/');
         } else {
           setError("Impossible de charger le profil.");
