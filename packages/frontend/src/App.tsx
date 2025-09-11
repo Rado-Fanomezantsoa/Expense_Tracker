@@ -6,6 +6,7 @@ import PrivateRoute from './routes/PrivateRoute';
 import IncomePage from './pages/IncomePage';
 import Profile from './pages/Profile.tsx';
 
+
 function App() {
   return (
     <Routes>
@@ -18,6 +19,16 @@ function App() {
         element={
           <PrivateRoute>
             <Dashboard />
+          </PrivateRoute>
+        }
+      />
+
+      {/*Category Page */}
+      <Route
+        path="/categories"
+        element={
+          <PrivateRoute>
+            <CategoryPage/>
           </PrivateRoute>
         }
       />

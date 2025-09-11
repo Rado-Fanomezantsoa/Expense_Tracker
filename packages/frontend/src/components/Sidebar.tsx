@@ -15,6 +15,7 @@ const Sidebar = () => {
     } else {
       console.log("Logout cancelled");
     }
+      
   };
 
   return (
