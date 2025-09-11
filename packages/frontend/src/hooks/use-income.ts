@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { IncomeFormData } from '../forms/IncomeForm';
-import { getIncomeById, getIncomes } from '../../api/income';
+import type { IncomeFormData } from '../components/forms/IncomeForm';
+import { getIncomeById, getIncomes } from '../api/income';
 
 export const useIncome = ({ id }: { id?: string | null }) => {
   const [incomes, setIncomes] = useState<IncomeFormData[]>([]);
@@ -21,6 +21,7 @@ export const useIncome = ({ id }: { id?: string | null }) => {
   }, []);
 
   useEffect(() => {
+    // Fetch income by ID if ID is provided
     if (id) {
       setIsIncomeByIdLoading(true);
       (async () => {
