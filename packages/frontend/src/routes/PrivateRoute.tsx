@@ -1,13 +1,42 @@
 import { Navigate } from "react-router-dom";
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 type Props = {
   children: React.ReactNode;
 };
 
 const PrivateRoute = ({ children }: Props) => {
-  const token = localStorage.getItem("token");
-  return token ? <>{children}</> : <Navigate to="/" />;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch("http://localhost:4000/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (response.ok) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+        }
+      } catch (error) {
+        setIsAuthenticated(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  if (isLoading) {
+    return <div>Chargement...</div>;
+  }
+
+  return isAuthenticated ? <>{children}</> : <Navigate to="/" />;
 };
 
 export default PrivateRoute;
