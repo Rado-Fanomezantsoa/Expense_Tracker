@@ -7,6 +7,8 @@ const Sidebar = () => {
 
   const handleLogout = () => {
     
+    localStorage.removeItem("token");
+    
     console.log("Logout clicked");
     
     navigate("/"); 
