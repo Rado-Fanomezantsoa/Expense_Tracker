@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import NotFound from './pages/NotFound';
 import PrivateRoute from './routes/PrivateRoute';
 import IncomePage from './pages/IncomePage';
+import CategoryPage from './pages/CategoryPage';
 
 function App() {
   return (
@@ -17,6 +18,16 @@ function App() {
         element={
           <PrivateRoute>
             <Dashboard />
+          </PrivateRoute>
+        }
+      />
+
+      {/*Category Page */}
+      <Route
+        path="/categories"
+        element={
+          <PrivateRoute>
+            <CategoryPage/>
           </PrivateRoute>
         }
       />
