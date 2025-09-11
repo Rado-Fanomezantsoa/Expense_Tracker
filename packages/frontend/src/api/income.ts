@@ -1,16 +1,15 @@
 import type { IncomeFormData } from '../components/forms/IncomeForm';
 import { INCOME_ENDPOINTS } from '../constants/income';
 
-const apiVersion = import.meta.env.VITE_BACKEND_API_PREFFIX || '';
-const baseUrl = `${import.meta.env.VITE_BACKEND_HOST}${apiVersion}`;
-const token = localStorage.getItem('token') || '';
+const apiVersion = import.meta.env.VITE_BACKEND_API_PREFFIX || '/api';
+const baseUrl = `${import.meta.env.VITE_BACKEND_HOST || 'http://localhost:4000'}${apiVersion}`;
 
 export const getIncomes = async () => {
   const res = await fetch(baseUrl + INCOME_ENDPOINTS.GET_INCOMES, {
     headers: {
       'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
     },
+    credentials: 'include',
   });
   const data = await res.json();
   if (res.ok && data) {
@@ -23,8 +22,8 @@ export const getIncomeById = async (id: string) => {
   const res = await fetch(baseUrl + INCOME_ENDPOINTS.GET_INCOME_BY_ID(id), {
     headers: {
       'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
     },
+    credentials: 'include',
   });
   const data = await res.json();
   if (res.ok && data) {
@@ -38,8 +37,8 @@ export const createIncome = async (data: IncomeFormData) => {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
     },
+    credentials: 'include',
     body: JSON.stringify(data),
   });
   return res.ok;
@@ -50,8 +49,8 @@ export const updateIncome = async (id: string, data: IncomeFormData) => {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
     },
+    credentials: 'include',
     body: JSON.stringify(data),
   });
   return res.ok;
@@ -62,8 +61,8 @@ export const deleteIncome = async (id: string) => {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
     },
+    credentials: 'include',
   });
   return res.ok;
 };

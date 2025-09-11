@@ -15,7 +15,7 @@ function Navbar({ openModal }: NavbarProps) {
       <div className="flex flex-wrap gap-15">
         <a href="#home" className="text-purple-950 cursor-pointer transition duration-300 hover:scale-120">Home</a>
         <a href="#about" className="text-purple-950 cursor-pointer transition duration-300 hover:scale-120">About</a>
-        <a href="#features" className="text-purple-950 cursor-pointer transition duration-300 hover:scale-120">Fonctionnalités</a>
+        <a href="#features" className="text-purple-950 cursor-pointer transition duration-300 hover:scale-120">Feature</a>
       </div>
 
       <div className="flex space-x-4">

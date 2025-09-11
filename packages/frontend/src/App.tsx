@@ -7,6 +7,7 @@ import IncomePage from './pages/IncomePage';
 import CategoryPage from './pages/CategoryPage';
 import ExpensesPage from './pages/ExpensesPage';
 import ExpenseFormPage from './pages/ExpenseFormPage';
+import Profile from './pages/Profile.tsx';
 
 function App() {
   return (
@@ -24,7 +25,7 @@ function App() {
         path="/categories"
         element={
           <PrivateRoute>
-            <CategoryPage/>
+            <CategoryPage />
           </PrivateRoute>
         }
       />
@@ -60,6 +61,15 @@ function App() {
           </PrivateRoute>
         }
       />
+        path="/profile"
+        element={
+          <PrivateRoute>
+            <Profile />
+          </PrivateRoute>
+        }
+      />
+
+      {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
