@@ -58,6 +58,7 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 

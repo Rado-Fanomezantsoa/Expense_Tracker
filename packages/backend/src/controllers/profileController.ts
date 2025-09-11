@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../config/db"; // adapte ce chemin selon ton projet
+import { prisma } from "../config/db";
 
 export const getProfile = async (
   req: Request & { user?: { userId: string } },
