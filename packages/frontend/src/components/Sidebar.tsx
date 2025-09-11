@@ -1,15 +1,20 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Wallet, Receipt, Shapes, LogOut } from "lucide-react";
+import { LayoutDashboard, Wallet, Receipt, Shapes, User, LogOut } from "lucide-react";
 import Logo from "../assets/photos/Logo.png";
 
 const Sidebar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    
-    console.log("Logout clicked");
-    
-    navigate("/"); 
+    const confirmLogout = window.confirm("Are you sure you want to log out?");
+
+    if (confirmLogout) {
+      localStorage.removeItem("token");
+      console.log("User logged out");
+      navigate("/");
+    } else {
+      console.log("Logout cancelled");
+    }
   };
 
   return (
@@ -77,9 +82,19 @@ const Sidebar = () => {
           </NavLink>
         </nav>
       </div>
-
-      {/* Logout button */}
       <div className="p-2">
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            `flex items-center gap-2 px-3 py-2 rounded-full font-medium mb-3 ${
+              isActive
+                ? "bg-[#B899D9] text-black"
+                : "bg-[#B899D9]/70 text-black hover:bg-[#B899D9]"
+            }`
+          }
+        >
+          <User size={18} /> Profile
+        </NavLink>
         <button
           className="flex items-center gap-2 px-3 py-2 rounded-full font-medium bg-[#B899D9]/70 text-black hover:bg-[#B899D9] w-full"
           onClick={handleLogout}
