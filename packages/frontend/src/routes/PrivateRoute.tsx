@@ -12,7 +12,7 @@ const PrivateRoute = ({ children }: Props) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("http://localhost:3000/api/auth/me", {
+        const response = await fetch("http://localhost:4000/api/auth/me", {
           method: "GET",
           credentials: "include",
         });
