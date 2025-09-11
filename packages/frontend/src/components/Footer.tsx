@@ -1,4 +1,5 @@
 import React from 'react';
+import authModal from './AuthModal.tsx';
 
 function Footer() {
   return (
@@ -22,8 +23,8 @@ function Footer() {
               </a>
             </li>
             <li>
-              <a href="#" className="footer-link text-gray-400 hover:text-white flex items-center">
-                Dashboard
+              <a href="#features" className="footer-link text-gray-400 hover:text-white flex items-center">
+                Feature
               </a>
             </li>
             <li>
