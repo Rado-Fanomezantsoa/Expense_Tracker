@@ -58,7 +58,7 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: "include", // ✅ envoi/stockage cookie
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 
@@ -69,7 +69,7 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
       }
 
       if (authType === "login") {
-        // ✅ plus de localStorage
+
         onClose();
         navigate("/dashboard");
       } else {
