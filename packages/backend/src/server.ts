@@ -7,13 +7,19 @@ import { categoryRoutes } from './routes/categoryRoutes';
 import { expenseRoutes } from './routes/expenseRoutes';
 import { incomeRoutes } from './routes/incomeRoutes';
 import cors from 'cors';
+import cookieParser from "cookie-parser";
 import summaryRoute from './routes/summaryRoute';
 import profileRoutes from './routes/profileRoutes';
 
 
+
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+}));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const API_PREFIX = '/api';

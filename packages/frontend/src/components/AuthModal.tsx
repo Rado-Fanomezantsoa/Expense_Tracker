@@ -68,13 +68,11 @@ function AuthModal({ isOpen, onClose, authType, switchAuthType }: AuthModalProps
         throw new Error(data.message || "Erreur réseau");
       }
 
+      if (authType === "login") {
 
-      if (data.token) {
-        localStorage.setItem("token", data.token);
         onClose();
         navigate("/dashboard");
       } else {
-
         onClose();
         switchAuthType();
       }
