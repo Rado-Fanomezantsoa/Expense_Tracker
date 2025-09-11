@@ -4,7 +4,8 @@ import Dashboard from './pages/Dashboard';
 import NotFound from './pages/NotFound';
 import PrivateRoute from './routes/PrivateRoute';
 import IncomePage from './pages/IncomePage';
-import CategoryPage from './pages/CategoryPage';
+import Profile from './pages/Profile.tsx';
+
 
 function App() {
   return (
@@ -38,6 +39,14 @@ function App() {
         element={
           <PrivateRoute>
             <IncomePage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <PrivateRoute>
+            <Profile />
           </PrivateRoute>
         }
       />

@@ -9,6 +9,7 @@ import { incomeRoutes } from './routes/incomeRoutes';
 import cors from 'cors';
 import cookieParser from "cookie-parser";
 import summaryRoute from './routes/summaryRoute';
+import profileRoutes from './routes/profileRoutes';
 
 
 
@@ -29,7 +30,7 @@ app.use(`${API_PREFIX}/expenses`, expenseRoutes);
 app.use(`${API_PREFIX}/incomes`, incomeRoutes);
 app.use(`${API_PREFIX}/categories`, categoryRoutes);
 app.use( `${API_PREFIX}/summary`, summaryRoute);
-
+app.use(`${API_PREFIX}/user`, profileRoutes);
 
 async function start() {
   try {
