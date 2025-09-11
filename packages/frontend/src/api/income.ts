@@ -1,8 +1,8 @@
 import type { IncomeFormData } from '../components/forms/IncomeForm';
 import { INCOME_ENDPOINTS } from '../constants/income';
 
-const apiVersion = import.meta.env.VITE_BACKEND_API_PREFFIX || '';
-const baseUrl = `${import.meta.env.VITE_BACKEND_HOST}${apiVersion}`;
+const apiVersion = import.meta.env.VITE_BACKEND_API_PREFFIX || '/api';
+const baseUrl = `${import.meta.env.VITE_BACKEND_HOST || 'http://localhost:4000'}${apiVersion}`;
 const token = localStorage.getItem('token') || '';
 
 export const getIncomes = async () => {
