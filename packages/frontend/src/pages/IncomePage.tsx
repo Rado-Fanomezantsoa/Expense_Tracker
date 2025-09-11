@@ -65,7 +65,7 @@ function IncomePage() {
     <div className="flex w-screen h-screen">
       <Sidebar />
 
-      <div className="ml-72 p-6 h-screen w-full overflow-y-auto">
+      <div className="ml-72 p-6 h-screen w-full overflow-y-auto" data-aos="fade-up">
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-[32px] font-semibold text-[#3B1B4C]">Income management</h1>
           <Button variant="primary" onClick={() => setIsDialogOpen(true)}>

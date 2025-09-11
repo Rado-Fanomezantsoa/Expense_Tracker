@@ -81,7 +81,7 @@ function Dashboard() {
       <Sidebar />
 
       
-      <div className="flex-1 ml-72 p-6 space-y-10">
+      <div className="flex-1 ml-72 p-6 space-y-10" data-aos="fade-up">
         <ToastContainer />
 
         

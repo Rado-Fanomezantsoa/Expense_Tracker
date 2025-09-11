@@ -1,9 +1,19 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Wallet, Receipt, Shapes, User, LogOut } from "lucide-react";
 import Logo from "../assets/photos/Logo.png";
+import { useEffect } from 'react';
+import AOS from 'aos';
+
 
 const Sidebar = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true
+    });
+  }, []);
 
   const handleLogout = () => {
     const confirmLogout = window.confirm("Are you sure you want to log out?");
