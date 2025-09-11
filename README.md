@@ -48,7 +48,7 @@ First run the backend:
 
 ```bash
 cd packages/backend
-npm run start
+npm start
 ```
 
 And then open another terminal to run frontend:

@@ -15,21 +15,18 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     const fetchData = async () => {
       try {
-        
+        // Résumé mensuel
         const resMonthly = await fetch(`${API}/summary/monthly`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         const monthlyData = await resMonthly.json();
         setIncome(monthlyData.income || 0);
         setExpense(monthlyData.expense || 0);
         setBalance(monthlyData.balance || 0);
 
-        
+        // Evolution line chart
         const now = new Date();
         const start = `${now.getFullYear()}-${String(
           now.getMonth() + 1
@@ -40,7 +37,7 @@ function Dashboard() {
 
         const resEvolution = await fetch(
           `${API}/summary?start=${start}&end=${end}`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { credentials: "include" }
         );
         const evolutionData = await resEvolution.json();
 
@@ -49,9 +46,9 @@ function Dashboard() {
           { date: end, income: evolutionData.income / 2, expense: evolutionData.expense / 2 },
         ]);
 
-        
+        // Alertes
         const resAlert = await fetch(`${API}/summary/alerts`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         const alertData = await resAlert.json();
         if (alertData.alert) {
@@ -75,7 +72,8 @@ function Dashboard() {
     fetchData();
   }, []);
 
-  if (loading) return <p className="text-center text-purple-950">Chargement...</p>;
+
+  if (loading) return <p className="text-center text-purple-950">Loading...</p>;
 
   return (
     <div className="flex min-h-screen">
