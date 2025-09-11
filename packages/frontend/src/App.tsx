@@ -5,15 +5,14 @@ import NotFound from './pages/NotFound';
 import PrivateRoute from './routes/PrivateRoute';
 import IncomePage from './pages/IncomePage';
 import CategoryPage from './pages/CategoryPage';
+import ExpensesPage from './pages/ExpensesPage';
+import ExpenseFormPage from './pages/ExpenseFormPage';
 import Profile from './pages/Profile.tsx';
 
 function App() {
   return (
     <Routes>
-      {/* Page d’accueil */}
       <Route path="/" element={<Landing />} />
-
-      {/* Dashboard protégé */}
       <Route
         path="/dashboard"
         element={
@@ -22,8 +21,6 @@ function App() {
           </PrivateRoute>
         }
       />
-
-      {/*Category Page */}
       <Route
         path="/categories"
         element={
@@ -32,8 +29,6 @@ function App() {
           </PrivateRoute>
         }
       />
-
-      {/* Income page */}
       <Route
         path="/incomes"
         element={
@@ -43,6 +38,29 @@ function App() {
         }
       />
       <Route
+        path="/expenses"
+        element={
+          <PrivateRoute>
+            <ExpensesPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/expenses/new"
+        element={
+          <PrivateRoute>
+            <ExpenseFormPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/expenses/:id/edit"
+        element={
+          <PrivateRoute>
+            <ExpenseFormPage />
+          </PrivateRoute>
+        }
+      />
         path="/profile"
         element={
           <PrivateRoute>
