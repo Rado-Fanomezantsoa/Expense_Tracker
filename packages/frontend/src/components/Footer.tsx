@@ -1,5 +1,4 @@
 import React from 'react';
-import authModal from './AuthModal.tsx';
 
 function Footer() {
   return (

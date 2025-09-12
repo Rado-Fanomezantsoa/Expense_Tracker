@@ -17,7 +17,7 @@ function Dialog({ isOpen, onClose, title, children }: DialogProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-md lg:max-w-xl p-6 relative">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-md lg:max-w-xl p-6 relative" data-aos="fade-up">
         {/* Bouton fermer */}
         <Button
           onClick={onClose}

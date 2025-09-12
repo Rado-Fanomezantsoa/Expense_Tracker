@@ -157,9 +157,11 @@ const Categories = () => {
     <div className="flex min-h-screen">
       {/* Include Sidebar */}
       <Sidebar />
-
+      
       {/* Main content */}
       <div className="p-6 ml-0 lg:ml-64 transition-all duration-300 min-h-screen bg-gray-50 w-full">
+      {/* Contenu principal */}
+      <div className="p-6 ml-0 lg:ml-64 transition-all duration-300 min-h-screen bg-gray-50 w-full" data-aos="fade-up">
         <div className="max-w-7xl mx-auto">
           {/* Success message with variable color */}
           {successMessage && (

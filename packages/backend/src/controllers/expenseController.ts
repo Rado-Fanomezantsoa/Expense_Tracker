@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/db";
 
-// Get all expense
-
+// Get all expenses
 export const getExpenses = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.userId;
 
     const expenses = await prisma.expense.findMany({
       where: { userId },
+      include: { category: true }, //  inclure la catégorie
     });
 
     return res.json(expenses);
@@ -18,7 +18,6 @@ export const getExpenses = async (req: Request, res: Response) => {
 };
 
 // Get single expense
-
 export const getExpenseById = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.userId;
@@ -26,6 +25,7 @@ export const getExpenseById = async (req: Request, res: Response) => {
 
     const expense = await prisma.expense.findFirst({
       where: { id: String(id), userId },
+      include: { category: true }, //  inclure la catégorie
     });
 
     if (!expense) {
@@ -38,12 +38,11 @@ export const getExpenseById = async (req: Request, res: Response) => {
   }
 };
 
-// create expense
+// Create expense
 export const createExpense = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.userId;
-    const { amount, date, categoryId, description, type, startDate, endDate } =
-      req.body;
+    const { amount, date, categoryId, description, type, startDate, endDate } = req.body;
 
     if (!amount || !date || !categoryId) {
       return res.status(400).json({ message: "Missing required fields" });
@@ -51,12 +50,12 @@ export const createExpense = async (req: Request, res: Response) => {
 
     const parsedAmount = parseFloat(amount);
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
-        return res.status(400).json({ message: "Amount must be a positive number" });
+      return res.status(400).json({ message: "Amount must be a positive number" });
     }
 
     const expense = await prisma.expense.create({
       data: {
-        amount: parseFloat(amount),
+        amount: parsedAmount,
         date,
         description,
         type,
@@ -65,6 +64,7 @@ export const createExpense = async (req: Request, res: Response) => {
         userId,
         categoryId: String(categoryId),
       },
+      include: { category: true }, //  inclure la catégorie dans la réponse
     });
 
     return res.status(201).json(expense);
@@ -90,6 +90,7 @@ export const updateExpense = async (req: Request, res: Response) => {
     const updatedExpense = await prisma.expense.update({
       where: { id: expense.id },
       data: req.body,
+      include: { category: true }, //  inclure la catégorie
     });
 
     return res.json(updatedExpense);
@@ -98,8 +99,7 @@ export const updateExpense = async (req: Request, res: Response) => {
   }
 };
 
-// delete expense
-
+// Delete expense
 export const deleteExpense = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.userId;
