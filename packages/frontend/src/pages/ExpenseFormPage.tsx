@@ -17,7 +17,7 @@ interface Category {
   name: string;
 }
 
-const API_BASE_URL = "http://localhost:4000"; // Vérifiez que ce port correspond à votre backend
+const API_BASE_URL = "http://localhost:4000";
 const API_URL = `${API_BASE_URL}/api/expenses`;
 const CATEGORIES_API_URL = `${API_BASE_URL}/api/categories`;
 
@@ -40,62 +40,42 @@ const ExpenseFormPage = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
-  const [renderError, setRenderError] = useState<string | null>(null);
-
-  const getToken = () => {
-    const token = localStorage.getItem("token");
-    console.log("Token récupéré:", token ? "Présent" : "Absent");
-    return token;
-  };
 
   const loadCategories = async () => {
     try {
-      console.log("Démarrage de loadCategories");
-      const token = getToken();
-      if (!token) {
-        console.error("Token manquant dans loadCategories");
-        setError("Token manquant - Veuillez vous reconnecter");
-        setCategoriesLoading(false);
-        return;
-      }
-
-      console.log("Appel de l'API categories:", CATEGORIES_API_URL);
       setCategoriesLoading(true);
-      
       const res = await fetch(CATEGORIES_API_URL, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
         },
+        credentials: "include",
       });
       
-      console.log("Statut de la réponse pour catégories:", res.status);
-      
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ message: "Erreur serveur inconnue" }));
-        console.error("Erreur serveur dans loadCategories:", errorData);
+        const errorData = await res.json().catch(() => ({ message: "Unknown server error" }));
+        console.error("Error loading categories:", res.status, errorData);
         if (res.status === 401) {
-          setError("Session expirée. Veuillez vous reconnecter.");
+          setError("Session expired. Please log in again.");
+          setTimeout(() => navigate("/login"), 2000);
         } else {
-          setError("Impossible de charger les catégories. Veuillez réessayer.");
+          setError(`Unable to load categories: ${errorData.message || "Server error"}`);
         }
-        throw new Error(`Erreur serveur: ${res.status} - ${errorData.message || "Erreur inconnue"}`);
+        throw new Error(`Server error: ${res.status} - ${errorData.message || "Unknown error"}`);
       }
       
       const data = await res.json();
-      console.log("Catégories chargées:", JSON.stringify(data, null, 2));
+      console.log("Loaded categories:", data);
       setCategories(data);
       
       if (data.length > 0 && !isEditing && !formData.categoryId) {
-        console.log("Sélection de la première catégorie par défaut:", data[0].id);
         setFormData(prev => ({ ...prev, categoryId: data[0].id }));
       } else if (data.length === 0) {
-        console.warn("Aucune catégorie disponible");
-        setError("Aucune catégorie disponible. Veuillez en créer une avant d'ajouter une dépense.");
+        setError("No categories available. Please create a category before adding an expense.");
       }
     } catch (error: any) {
-      console.error("Erreur globale dans loadCategories:", error.message);
-      setError("Impossible de charger les catégories. Veuillez réessayer.");
+      console.error("Error in loadCategories:", error.message);
+      setError(`Failed to load categories: ${error.message || "Unknown error"}`);
     } finally {
       setCategoriesLoading(false);
     }
@@ -105,78 +85,67 @@ const ExpenseFormPage = () => {
     if (!id) return;
 
     try {
-      console.log("Démarrage de loadExpense pour ID:", id);
-      const token = getToken();
-      if (!token) {
-        console.error("Token manquant dans loadExpense");
-        setError("Token manquant - Veuillez vous reconnecter");
-        return;
-      }
-
-      const expenseUrl = `${API_URL}/${id}`;
-      console.log("Appel de l'API dépense:", expenseUrl);
       setLoading(true);
-      
-      const res = await fetch(expenseUrl, {
+      console.log("Fetching expense with ID:", id);
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
         },
+        credentials: "include",
       });
       
-      console.log("Statut de la réponse pour dépense:", res.status);
-      
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ message: "Erreur serveur inconnue" }));
-        console.error("Erreur serveur dans loadExpense:", errorData);
+        const errorData = await res.json().catch(() => ({ message: "Unknown server error" }));
+        console.error("Server error in loadExpense:", res.status, errorData);
         if (res.status === 404) {
-          setError("La dépense demandée n'existe pas.");
+          setError("The requested expense does not exist.");
+          setTimeout(() => navigate("/expenses"), 2000);
         } else if (res.status === 401) {
-          setError("Session expirée. Veuillez vous reconnecter.");
+          setError("Session expired. Please log in again.");
+          setTimeout(() => navigate("/login"), 2000);
         } else {
-          setError("Impossible de charger la dépense. Veuillez réessayer.");
+          setError(`Unable to load expense: ${errorData.message || "Server error"}`);
         }
-        throw new Error(`Erreur serveur: ${res.status} - ${errorData.message || "Erreur inconnue"}`);
+        throw new Error(`Server error: ${res.status} - ${errorData.message || "Unknown error"}`);
       }
       
       const expense = await res.json();
-      console.log("Dépense chargée:", JSON.stringify(expense, null, 2));
-      
+      console.log("Loaded expense:", expense);
       setFormData({
         description: expense.description || "",
         categoryId: expense.categoryId || "",
         amount: expense.amount?.toString() || "",
-        date: expense.date ? expense.date.split('T')[0] : "",
+        date: expense.date ? new Date(expense.date).toISOString().split('T')[0] : "",
         type: expense.type || "ONE_TIME",
-        startDate: expense.startDate ? expense.startDate.split('T')[0] : "",
-        endDate: expense.endDate ? expense.endDate.split('T')[0] : ""
+        startDate: expense.startDate ? new Date(expense.startDate).toISOString().split('T')[0] : "",
+        endDate: expense.endDate ? new Date(expense.endDate).toISOString().split('T')[0] : ""
       });
     } catch (error: any) {
-      console.error("Erreur globale dans loadExpense:", error.message);
-      setError("Impossible de charger la dépense. Veuillez réessayer.");
+      console.error("Error in loadExpense:", error.message);
+      setError(`Failed to load expense: ${error.message || "Unknown error"}`);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    console.log("useEffect exécuté, isEditing:", isEditing);
     const initialize = async () => {
       try {
+        console.log("Initializing ExpenseFormPage, isEditing:", isEditing, "ID:", id);
         await loadCategories();
         if (isEditing) {
           await loadExpense();
         }
       } catch (error: any) {
-        console.error("Erreur dans useEffect:", error.message);
-        setRenderError("Une erreur est survenue lors de l'initialisation. Veuillez réessayer.");
+        console.error("Error in initialize:", error.message);
+        setError(`Initialization failed: ${error.message || "Unknown error"}`);
       }
     };
     initialize();
-  }, [id, isEditing]);
+  }, [id, isEditing, navigate]);
 
   const showSuccessMessage = (message: string) => {
-    console.log("Affichage du message de succès:", message);
     setSuccessMessage(message);
     setTimeout(() => {
       setSuccessMessage("");
@@ -187,57 +156,54 @@ const ExpenseFormPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log("FormData avant soumission:", JSON.stringify(formData, null, 2));
-    
-    // Validation des champs obligatoires
+    // Enhanced validation
     if (!formData.categoryId) {
-      setError("Veuillez sélectionner une catégorie");
-      console.log("Validation échouée: categoryId manquant");
+      setError("Please select a valid category");
       return;
     }
     if (!formData.amount) {
-      setError("Veuillez entrer un montant");
-      console.log("Validation échouée: montant manquant");
+      setError("Please enter an amount");
       return;
     }
     if (!formData.date) {
-      setError("Veuillez sélectionner une date");
-      console.log("Validation échouée: date manquante");
+      setError("Please select a date");
       return;
     }
 
     const amountValue = parseFloat(formData.amount);
     if (isNaN(amountValue) || amountValue <= 0) {
-      setError("Le montant doit être un nombre positif");
-      console.log("Validation échouée: montant invalide");
+      setError("Amount must be a positive number");
       return;
     }
 
-    // Vérifier si la date est valide
     const dateObj = new Date(formData.date);
     if (isNaN(dateObj.getTime())) {
-      setError("La date sélectionnée est invalide");
-      console.log("Validation échouée: date invalide");
+      setError("The selected date is invalid");
       return;
     }
 
-    // Vérifier si categoryId est valide
     const categoryExists = categories.find(cat => cat.id === formData.categoryId);
     if (!categoryExists) {
-      setError("La catégorie sélectionnée est invalide ou n'existe pas");
-      console.log("Validation échouée: categoryId invalide", formData.categoryId);
+      setError("The selected category does not exist");
       return;
+    }
+
+    if (formData.type === "RECURRING") {
+      if (formData.startDate && isNaN(new Date(formData.startDate).getTime())) {
+        setError("The start date is invalid");
+        return;
+      }
+      if (formData.endDate && isNaN(new Date(formData.endDate).getTime())) {
+        setError("The end date is invalid");
+        return;
+      }
+      if (formData.startDate && formData.endDate && new Date(formData.startDate) > new Date(formData.endDate)) {
+        setError("End date must be after start date");
+        return;
+      }
     }
 
     try {
-      const token = getToken();
-      console.log("Token pour création:", token ? "Présent" : "Absent");
-      if (!token) {
-        setError("Session expirée. Veuillez vous reconnecter.");
-        console.log("Token manquant dans handleSubmit");
-        return;
-      }
-
       setLoading(true);
       setError("");
 
@@ -250,102 +216,106 @@ const ExpenseFormPage = () => {
 
       if (formData.description.trim()) {
         requestBody.description = formData.description.trim();
+      } else {
+        requestBody.description = null;
       }
 
       if (formData.type === "RECURRING") {
-        if (formData.startDate && !isNaN(new Date(formData.startDate).getTime())) {
-          requestBody.startDate = new Date(formData.startDate).toISOString();
-        } else if (formData.startDate) {
-          setError("La date de début est invalide");
-          console.log("Validation échouée: startDate invalide");
-          setLoading(false);
-          return;
-        }
-        if (formData.endDate && !isNaN(new Date(formData.endDate).getTime())) {
-          requestBody.endDate = new Date(formData.endDate).toISOString();
-        } else if (formData.endDate) {
-          setError("La date de fin est invalide");
-          console.log("Validation échouée: endDate invalide");
-          setLoading(false);
-          return;
-        }
+        requestBody.startDate = formData.startDate ? new Date(formData.startDate).toISOString() : null;
+        requestBody.endDate = formData.endDate ? new Date(formData.endDate).toISOString() : null;
+      } else {
+        requestBody.startDate = null;
+        requestBody.endDate = null;
       }
 
-      console.log("Corps de la requête envoyé:", JSON.stringify(requestBody, null, 2));
-      console.log("URL appelée:", isEditing ? `${API_URL}/${id}/edit` : `${API_URL}/new`);
-
-      const headers = {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`,
-      };
-
-      let url = `${API_URL}/new`;
-      let method = "POST";
-
-      if (isEditing) {
-        url = `${API_URL}/${id}/edit`;
-        method = "PUT";
-      }
+      const url = isEditing ? `${API_URL}/${id}/edit` : `${API_URL}/new`; // Updated for creation
+      const method = isEditing ? "PUT" : "POST";
       
-      const res = await fetch(url, {
-        method,
-        headers,
-        body: JSON.stringify(requestBody),
+      console.log("Submitting to:", url);
+      console.log("Method:", method);
+      console.log("Request Body:", JSON.stringify(requestBody, null, 2));
+      console.log("Headers:", {
+        "Content-Type": "application/json",
+        "Cookie": `authToken=${document.cookie.split('; ').find(row => row.startsWith('authToken='))?.split('=')[1] || 'not found'}`
       });
 
-      console.log("Statut de la réponse:", res.status);
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+        credentials: "include",
+      });
 
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ message: "Erreur serveur inconnue" }));
-        console.error("Erreur serveur dans handleSubmit:", errorData);
-        if (res.status === 404) {
-          setError("Le service demandé est introuvable. Veuillez vérifier votre connexion ou réessayer.");
-        } else if (res.status === 400) {
-          setError(errorData.message || "Les données envoyées sont invalides. Veuillez vérifier les champs.");
-        } else if (res.status === 401) {
-          setError("Session expirée. Veuillez vous reconnecter.");
-        } else {
-          setError("Une erreur est survenue. Veuillez réessayer.");
+        let errorData;
+        try {
+          errorData = await res.json();
+        } catch (e) {
+          errorData = { message: `Server responded with status ${res.status}` };
         }
-        throw new Error(`Erreur serveur: ${res.status} - ${errorData.message || "Erreur inconnue"}`);
+        console.error(`Server error in handleSubmit: Status ${res.status}`, errorData);
+        if (res.status === 404) {
+          setError(isEditing ? "The expense does not exist or you lack permission to edit it." : "The expense creation endpoint was not found.");
+        } else if (res.status === 400) {
+          setError(errorData.message || "Invalid data submitted. Please check the fields.");
+        } else if (res.status === 401) {
+          setError("Session expired. Please log in again.");
+          setTimeout(() => navigate("/login"), 2000);
+        } else if (res.status === 500) {
+          setError("Server error occurred while saving the expense. Please try again later.");
+        } else {
+          setError(`Failed to save expense: ${errorData.message || "Unknown server error"}`);
+        }
+        throw new Error(`Server error: ${res.status} - ${errorData.message || "Unknown error"}`);
       }
 
       const responseData = await res.json();
-      console.log("Réponse de l'API:", JSON.stringify(responseData, null, 2));
+      console.log("Response:", responseData);
 
       const successMsg = isEditing 
-        ? "Dépense mise à jour avec succès" 
-        : "Dépense créée avec succès";
+        ? "Expense updated successfully" 
+        : "Expense created successfully";
        
-      console.log("Succès:", successMsg);
       showSuccessMessage(successMsg);
 
     } catch (error: any) {
-      console.error("Erreur globale dans handleSubmit:", error.message);
-      setError("Une erreur est survenue. Veuillez réessayer.");
+      console.error("Error in handleSubmit:", error.message, error.stack);
+      setError(`Failed to save expense: ${error.message || "Unknown error"}`);
     } finally {
       setLoading(false);
     }
   };
 
   const handleInputChange = (field: keyof ExpenseFormData, value: string) => {
-    console.log(`Mise à jour du champ ${field}:`, value);
     setFormData(prev => ({ ...prev, [field]: value }));
     setError("");
   };
 
-  if (renderError) {
+  if (categoriesLoading) {
+    return (
+      <div className="p-6 max-w-2xl mx-auto flex justify-center items-center h-64">
+        <div className="flex flex-col items-center">
+          <Loader className="animate-spin h-8 w-8 text-purple-600 mb-4" />
+          <p className="text-gray-500">Loading categories...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (categories.length === 0) {
     return (
       <div className="p-6 max-w-2xl mx-auto">
         <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
-          <strong>Erreur:</strong> {renderError}
+          <strong>Error:</strong> No categories available. Please create a category before adding an expense.
         </div>
         <Link
           to="/expenses"
           className="flex items-center text-purple-600 hover:text-purple-800"
         >
           <ArrowLeft size={20} className="mr-2" />
-          Retour à la liste des dépenses
+          Back to expense list
         </Link>
       </div>
     );
@@ -356,36 +326,8 @@ const ExpenseFormPage = () => {
       <div className="p-6 max-w-2xl mx-auto flex justify-center items-center h-64">
         <div className="flex flex-col items-center">
           <Loader className="animate-spin h-8 w-8 text-purple-600 mb-4" />
-          <p className="text-gray-500">Chargement de la dépense...</p>
+          <p className="text-gray-500">Loading expense...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (categoriesLoading) {
-    return (
-      <div className="p-6 max-w-2xl mx-auto flex justify-center items-center h-64">
-        <div className="flex flex-col items-center">
-          <Loader className="animate-spin h-8 w-8 text-purple-600 mb-4" />
-          <p className="text-gray-500">Chargement des catégories...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (categories.length === 0) {
-    return (
-      <div className="p-6 max-w-2xl mx-auto">
-        <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
-          <strong>Erreur:</strong> Aucune catégorie disponible. Veuillez créer une catégorie avant d'ajouter une dépense.
-        </div>
-        <Link
-          to="/expenses"
-          className="flex items-center text-purple-600 hover:text-purple-800"
-        >
-          <ArrowLeft size={20} className="mr-2" />
-          Retour à la liste des dépenses
-        </Link>
       </div>
     );
   }
@@ -400,7 +342,7 @@ const ExpenseFormPage = () => {
           <ArrowLeft size={20} />
         </Link>
         <h1 className="text-2xl font-bold">
-          {isEditing ? "Modifier la dépense" : "Nouvelle dépense"}
+          {isEditing ? "Edit Expense" : "New Expense"}
         </h1>
       </div>
 
@@ -413,7 +355,7 @@ const ExpenseFormPage = () => {
 
       {error && (
         <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
-          <strong>Erreur:</strong> {error}
+          <strong>Error:</strong> {error}
         </div>
       )}
 
@@ -425,7 +367,7 @@ const ExpenseFormPage = () => {
             </label>
             <input
               type="text"
-              placeholder="Ex: Courses alimentaires, Essence..."
+              placeholder="Ex: Groceries, Fuel..."
               value={formData.description}
               onChange={(e) => handleInputChange('description', e.target.value)}
               className="border p-2 rounded-md w-full"
@@ -434,7 +376,7 @@ const ExpenseFormPage = () => {
           
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Catégorie *
+              Category *
             </label>
             <select
               value={formData.categoryId}
@@ -442,7 +384,7 @@ const ExpenseFormPage = () => {
               className="border p-2 rounded-md w-full"
               required
             >
-              <option value="">Sélectionnez une catégorie</option>
+              <option value="">Select a category</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>{cat.name}</option>
               ))}
@@ -451,7 +393,7 @@ const ExpenseFormPage = () => {
           
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Montant (€) *
+              Amount (MGA) *
             </label>
             <input
               type="number"
@@ -487,8 +429,8 @@ const ExpenseFormPage = () => {
               onChange={(e) => handleInputChange('type', e.target.value as "ONE_TIME" | "RECURRING")}
               className="border p-2 rounded-md w-full"
             >
-              <option value="ONE_TIME">Ponctuelle</option>
-              <option value="RECURRING">Récurrente</option>
+              <option value="ONE_TIME">One-time</option>
+              <option value="RECURRING">Recurring</option>
             </select>
           </div>
           
@@ -496,7 +438,7 @@ const ExpenseFormPage = () => {
             <>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Date de début
+                  Start Date
                 </label>
                 <input
                   type="date"
@@ -508,7 +450,7 @@ const ExpenseFormPage = () => {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Date de fin
+                  End Date
                 </label>
                 <input
                   type="date"
@@ -526,15 +468,14 @@ const ExpenseFormPage = () => {
             to="/expenses"
             className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition"
           >
-            Annuler
+            Cancel
           </Link>
           <button
             type="submit"
             disabled={loading || !formData.categoryId || categories.length === 0}
-            onClick={() => console.log("État du bouton: loading=", loading, " categoryId=", formData.categoryId, " categories count=", categories.length)}
             className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition disabled:opacity-50"
           >
-            {loading ? "En cours..." : (isEditing ? "Sauvegarder" : "Créer")}
+            {loading ? "Processing..." : (isEditing ? "Save" : "Create")}
           </button>
         </div>
       </form>
