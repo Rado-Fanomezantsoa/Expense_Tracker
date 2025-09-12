@@ -379,6 +379,15 @@ const ExpensesPage = () => {
                             >
                               <Trash2 size={18} />
                             </button>
+                            {expense.receiptUrl && (
+                              <NavLink
+                                to={`/expenses/receipt/${expense.id}`}
+                                className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition"
+                                title="Voir le reçu"
+                              >
+                                <Receipt size={18} />
+                              </NavLink>
+                            )}
                           </div>
                         </td>
                       </tr>
