@@ -17,7 +17,7 @@ interface ComparisonPieChartProps {
 
 const ComparisonPieChart: React.FC<ComparisonPieChartProps> = ({ income, expense }) => {
   const data = {
-    labels: ["Revenus", "Dépenses"],
+    labels: ["Incomes", "Expenses"],
     datasets: [
       {
         data: [income, expense],
